@@ -71,7 +71,7 @@ jobs:
       - name: OSV-Scanner
         run: |
           docker run --rm -v "$PWD:/src" -w /src ghcr.io/google/osv-scanner:latest \
-            scan --lockfile=package-lock.json
+            scan --config=osv-scanner.toml --lockfile=package-lock.json
 
   # Détection de secrets commités (équivalent du template Secret-Detection de GitLab).
   secret-detection:
