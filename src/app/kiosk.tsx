@@ -13,7 +13,7 @@ import { HandRaiseDetector } from '@/components/kiosk/hand-raise-detector';
 import type { HandRaiseStatus } from '@/components/kiosk/hand-raise-detector.types';
 import { QrCard } from '@/components/kiosk/qr-card';
 import { StatusChip } from '@/components/kiosk/status-chip';
-import { fetchBoothEvent, isApiConfigured, uploadBoothPhoto, type UploadedPhoto } from '@/lib/api';
+import { fetchBoothEvent, isApiConfigured, reportBoothCountdown, uploadBoothPhoto, type UploadedPhoto } from '@/lib/api';
 import { getBoothKey } from '@/lib/settings';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 import { useBoothEvents } from '@/lib/use-booth-events';
@@ -89,8 +89,11 @@ export default function KioskScreen() {
       setTrigger(by);
       setCount(COUNTDOWN_SECONDS);
       setPhase('countdown');
+      // Décompte lancé sur place : on prévient l'API pour que ses règles réagissent (lumière).
+      // Pas pour un décompte venu d'une règle (« sensor ») : il a déjà ses actions, et on éviterait une boucle.
+      if (by !== 'sensor' && boothKey && isApiConfigured) reportBoothCountdown(boothKey).catch(() => {});
     },
-    [cameraReady],
+    [cameraReady, boothKey],
   );
 
   // Événements temps réel : une règle (appui sur le bouton Zigbee) lance la photo.
