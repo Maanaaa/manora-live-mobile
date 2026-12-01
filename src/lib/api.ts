@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { File } from 'expo-file-system';
 
 import type { Device } from './device-list';
 import type { HistoryRange, Reading } from './history';
@@ -65,7 +66,8 @@ async function request<T>(
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { method, headers, body: payload, signal: controller.signal });
-  } catch {
+  } catch (err) {
+    if (__DEV__) console.warn(`[api] ${method} ${path} a échoué :`, err);
     throw new ApiError(UNREACHABLE, undefined, true);
   } finally {
     clearTimeout(timer);
@@ -94,8 +96,8 @@ async function photoForm(uri: string, source: Photo['source']) {
     const blob = await (await fetch(uri)).blob();
     form.append('photo', blob, 'photo.jpg');
   } else {
-    // React Native accepte un objet { uri, name, type } comme fichier.
-    form.append('photo', { uri, name: 'photo.jpg', type: 'image/jpeg' } as unknown as Blob);
+    // Le fetch d'Expo n'accepte plus { uri, name, type } : on passe un vrai fichier (Blob).
+    form.append('photo', new File(uri), 'photo.jpg');
   }
   return form;
 }
