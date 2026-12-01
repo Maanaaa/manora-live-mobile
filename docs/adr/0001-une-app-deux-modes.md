@@ -19,7 +19,7 @@ Une seule app, `manora-live-mobile`, avec deux modes :
 
 Le mode est stocké dans expo-secure-store (`manora.mode`), comme la clé de la borne (`manora.boothKey`) et le jeton invité.
 
-La borne écoute le temps réel : l'événement `booth.countdown` (règle « présence détectée » sur le capteur PIR) lance le décompte.
+La borne écoute le temps réel : l'événement `booth.countdown` (règle du back-office, par exemple un appui sur le bouton Zigbee) lance le décompte.
 
 Sans `EXPO_PUBLIC_API_URL`, la borne fonctionne en mode démo : elle prend les photos sans les envoyer.
 

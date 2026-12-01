@@ -48,7 +48,7 @@ export default function AccountScreen() {
             Alertes des capteurs
           </Text>
           <Text style={styles.meta}>
-            Les règles définies par Manora (présence détectée, prise coupée…) envoient une notification sur ce téléphone.
+            Les règles définies par Manora (appui sur le bouton, lumière restée allumée…) envoient une notification sur ce téléphone.
             La toucher ouvre la liste des capteurs.
           </Text>
           {push ? (

@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Sur la borne, le décompte se lance aujourd'hui en touchant l'écran ou par la règle « présence détectée » (capteur PIR, événement `booth.countdown`). On veut que les invités puissent aussi lancer la photo **sans toucher la tablette** : il suffit que quelqu'un lève la main.
+Sur la borne, le décompte se lance aujourd'hui en touchant l'écran ou par une règle du back-office (bouton Zigbee, événement `booth.countdown`). On veut que les invités puissent aussi lancer la photo **sans toucher la tablette** : il suffit que quelqu'un lève la main.
 
 ## Exigence (cahier des charges)
 
@@ -19,7 +19,7 @@ Critères d'acceptation :
 4. Un geste ordinaire (passer devant la borne, bras à hauteur de poitrine) ne déclenche pas. Assoupli le 2026-11-12 à la demande de Théo : lever la main suffit, un geste près de la tête peut donc déclencher.
 5. Un indice visuel discret sur l'accueil (« Levez la main pour lancer la photo ») et un retour quand le geste est reconnu.
 6. L'analyse se fait sur la tablette : aucune image n'est envoyée pour la détection (RGPD).
-7. Le toucher et le capteur PIR continuent de fonctionner.
+7. Le toucher et le bouton Zigbee continuent de fonctionner.
 
 ## Pistes
 

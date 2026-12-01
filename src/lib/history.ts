@@ -37,7 +37,7 @@ export function plotValue(type: Capability['type'], value: CapabilityValue | und
 /**
  * Regroupe les mesures par tranche de temps, sur la période qui se termine à `now`.
  * Numérique : moyenne de la tranche. Binaire : 1 si l'état a été actif dans la tranche
- * (une présence de quelques secondes reste visible). Les tranches sans mesure sont omises.
+ * (un état de quelques secondes reste visible). Les tranches sans mesure sont omises.
  */
 export function bucketReadings(readings: Reading[], type: Capability['type'], range: HistoryRange, now = Date.now()): ChartPoint[] {
   const { durationMs, bucketMs } = RANGES[range];

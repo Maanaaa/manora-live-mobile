@@ -6,7 +6,7 @@ Une seule app, trois modes :
 
 - **Invité** (par défaut) : rejoindre l'événement (code ou QR de la borne), galerie en direct, mes photos, partage de photos dans la galerie.
 - **Hôte** (espace organisateur, client qui loue la borne) : capteurs en direct, historique 24 h / 7 jours, commande de la prise connectée, alertes des règles en notification push.
-- **Borne** : la tablette posée sur le photobooth. Aperçu caméra en direct, décompte 3-2-1, relecture, puis QR code pour récupérer la photo. La règle « présence détectée » (capteur PIR) peut lancer le décompte à distance via le canal temps réel `booth`.
+- **Borne** : la tablette posée sur le photobooth. Aperçu caméra en direct, décompte 3-2-1, relecture, puis QR code pour récupérer la photo. Une règle du back-office (appui sur le bouton Zigbee) peut lancer le décompte à distance via le canal temps réel `booth`.
 
 ## Installation
 
@@ -37,7 +37,7 @@ L'en-tête donne accès aux Réglages et à « Quitter l'événement ». Détail
 ## Mode hôte (espace organisateur)
 
 1. Sur l'accueil, toucher **Espace organisateur**, puis se connecter avec le compte fourni par Manora (rôle `host` ou `admin`). Le jeton reste dans expo-secure-store ; au lancement suivant, l'app s'ouvre directement sur les capteurs.
-2. **Capteurs** : chaque appareil avec son état en langage métier (« Porte ouverte », « Présence détectée », « Allumée »), sa connexion et sa batterie, mis à jour en direct sans rafraîchir. Tirer pour rafraîchir.
+2. **Capteurs** : chaque appareil avec son état en langage métier (« Allumée », « Appui simple », « 46,3 W »), sa connexion et sa batterie, mis à jour en direct sans rafraîchir. Tirer pour rafraîchir.
 3. **Fiche capteur** : état actuel, commande des capacités en écriture (la prise : Allumer / Éteindre, avec l'état réel confirmé par l'appareil), historique 24 h ou 7 jours avec minimum, moyenne et maximum.
 4. **Compte** : vérifier les notifications, se déconnecter.
 

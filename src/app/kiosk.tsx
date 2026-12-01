@@ -93,7 +93,7 @@ export default function KioskScreen() {
     [cameraReady],
   );
 
-  // Événements temps réel : la règle « présence détectée » (capteur PIR) lance la photo.
+  // Événements temps réel : une règle (appui sur le bouton Zigbee) lance la photo.
   const phaseRef = useRef(phase);
   useEffect(() => {
     phaseRef.current = phase;
