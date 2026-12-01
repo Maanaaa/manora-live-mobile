@@ -168,6 +168,14 @@ export function deletePushToken(pushToken: string, authToken: string) {
 /** Événement en cours et adresse de sa galerie en direct (QR de l'accueil de la borne). */
 export type BoothEvent = { id: string; name: string; code: string; galleryUrl: string };
 
+/**
+ * POST /booth/countdown : signale un décompte lancé sur place (toucher, main levée), pour que
+ * les règles de l'appareil « Borne » réagissent (ex. allumer la lumière).
+ */
+export function reportBoothCountdown(boothKey: string) {
+  return request<unknown>('/booth/countdown', { token: boothKey, method: 'POST' });
+}
+
 export function fetchBoothEvent(boothKey: string) {
   return request<BoothEvent>('/booth/event', { token: boothKey });
 }
