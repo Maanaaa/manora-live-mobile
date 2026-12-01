@@ -7,6 +7,7 @@ const KEYS = {
   mode: 'manora.mode',
   boothKey: 'manora.boothKey',
   guestSession: 'manora.guestSession',
+  hostSession: 'manora.hostSession',
 } as const;
 
 export type AppMode = 'guest' | 'kiosk';
@@ -73,4 +74,25 @@ export async function getGuestSession(): Promise<GuestSession | null> {
 
 export function setGuestSession(session: GuestSession | null) {
   return setItem(KEYS.guestSession, session ? JSON.stringify(session) : null);
+}
+
+/** Compte de l'espace organisateur (réponse de POST /auth/login). */
+export type HostUser = { id: string; name: string; email: string; role: 'admin' | 'host' };
+
+export type HostSession = { token: string; user: HostUser };
+
+/** Session de l'hôte (client qui loue la borne) : le jeton JWT reste dans expo-secure-store. */
+export async function getHostSession(): Promise<HostSession | null> {
+  const raw = await getItem(KEYS.hostSession);
+  if (!raw) return null;
+  try {
+    const session = JSON.parse(raw) as HostSession;
+    return session?.token && session.user ? session : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setHostSession(session: HostSession | null) {
+  return setItem(KEYS.hostSession, session ? JSON.stringify(session) : null);
 }
