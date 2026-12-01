@@ -160,6 +160,11 @@ export function savePushToken(pushToken: string, authToken: string) {
   return request<void>('/push-tokens', { token: authToken, method: 'POST', body: { token: pushToken } });
 }
 
+/** Désinscrit le jeton Expo Push de l'appareil (déconnexion de l'espace organisateur). */
+export function deletePushToken(pushToken: string, authToken: string) {
+  return request<void>('/push-tokens', { token: authToken, method: 'DELETE', body: { token: pushToken } });
+}
+
 /** Événement en cours et adresse de sa galerie en direct (QR de l'accueil de la borne). */
 export type BoothEvent = { id: string; name: string; code: string; galleryUrl: string };
 

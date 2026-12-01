@@ -5,6 +5,7 @@ import { ApiError, fetchDevices } from './api';
 import { applyReading, applyStatus, parseReading, parseStatus, sortDevices, upsertDevice, type Device } from './device-list';
 import { setHostSession, type HostSession } from './settings';
 import { useLiveSocket, type LinkState } from './use-live-socket';
+import { unregisterPush } from './push';
 
 export type DevicesStatus = 'loading' | 'ready' | 'error';
 
@@ -97,9 +98,10 @@ export function HostProvider({ session, children }: { session: HostSession; chil
   const updateDevice = useCallback((device: Device) => setDevices((current) => sortDevices(upsertDevice(current, device))), []);
 
   const logout = useCallback(async () => {
+    if (session) await unregisterPush(session.token);
     await setHostSession(null);
     router.replace('/');
-  }, []);
+  }, [session]);
 
   const value = useMemo<HostContextValue>(
     () => ({

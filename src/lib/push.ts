@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { savePushToken } from './api';
+import { deletePushToken, savePushToken } from './api';
 import { getHostSession } from './settings';
 
 // Notifications reçues app ouverte : bandeau et liste, sans son ni pastille.
@@ -38,6 +38,18 @@ export async function registerForPush(authToken: string): Promise<PushRegistrati
     return 'registered';
   } catch {
     return 'unavailable'; // ex. Firebase non configuré dans ce build
+  }
+}
+
+/** Arrête les notifications sur ce téléphone pour le compte donné (sans erreur si impossible). */
+export async function unregisterPush(authToken: string): Promise<void> {
+  if (!Device.isDevice) return;
+  try {
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    await deletePushToken(data, authToken);
+  } catch {
+    // hors ligne ou push indisponible : la session est fermée quand même
   }
 }
 
