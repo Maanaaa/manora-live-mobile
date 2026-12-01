@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
 import { API_URL, isApiConfigured } from '@/lib/api';
 import { getBoothKey, getMode, setBoothKey, setMode } from '@/lib/settings';
 import { colors, fonts, radius } from '@/lib/theme';
@@ -10,6 +11,7 @@ import { colors, fonts, radius } from '@/lib/theme';
 export default function SettingsScreen() {
   const [kiosk, setKiosk] = useState(false);
   const [key, setKey] = useState('');
+  const [showKey, setShowKey] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -52,17 +54,27 @@ export default function SettingsScreen() {
           <View style={styles.field}>
             <Text style={styles.label}>Clé d’API de la borne</Text>
             <Text style={styles.help}>Créée dans le back-office. Elle reste chiffrée sur cet appareil.</Text>
-            <TextInput
-              value={key}
-              onChangeText={setKey}
-              placeholder="mlk_…"
-              placeholderTextColor={colors.muted}
-              autoCapitalize="none"
-              autoCorrect={false}
-              secureTextEntry
-              style={styles.input}
-              accessibilityLabel="Clé d'API de la borne"
-            />
+            <View style={styles.inputRow}>
+              <TextInput
+                value={key}
+                onChangeText={setKey}
+                placeholder="mlb_…"
+                placeholderTextColor={colors.muted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                secureTextEntry={!showKey}
+                style={[styles.input, styles.inputFlex]}
+                accessibilityLabel="Clé d'API de la borne"
+              />
+              <Pressable
+                onPress={() => setShowKey((v) => !v)}
+                style={styles.eye}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={showKey ? 'Masquer la clé' : 'Afficher la clé'}>
+                <Icon name={showKey ? 'eyeOff' : 'eye'} size={22} color={colors.muted} />
+              </Pressable>
+            </View>
           </View>
         ) : null}
       </View>
@@ -97,5 +109,8 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: colors.ink,
   },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  inputFlex: { flex: 1 },
+  eye: { marginTop: 6, width: 48, height: 52, alignItems: 'center', justifyContent: 'center' },
   meta: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
 });

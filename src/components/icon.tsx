@@ -21,6 +21,8 @@ const ICONS = {
   chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
   power: { ios: 'power', android: 'power_settings_new', web: 'power_settings_new' },
+  eye: { ios: 'eye', android: 'visibility', web: 'visibility' },
+  eyeOff: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
