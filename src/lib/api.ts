@@ -2,7 +2,6 @@ import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
 
 import type { Device } from './device-list';
-import type { HistoryRange, Reading } from './history';
 import type { GuestSession, HostSession, HostUser } from './settings';
 
 // URL de l'API sur le VPS (voir .env.example). Sans URL, la borne tourne en mode démo :
@@ -217,12 +216,6 @@ export function fetchDevices(token: string) {
 /** GET /devices/:id */
 export function fetchDevice(id: string, token: string) {
   return request<Device>(`/devices/${encodeURIComponent(id)}`, { token });
-}
-
-/** GET /devices/:id/readings?capability=&range=24h|7d : historique d'une capacité, du plus ancien au plus récent. */
-export function fetchReadings(id: string, capability: string, range: HistoryRange, token: string) {
-  const query = new URLSearchParams({ capability, range }).toString();
-  return request<Reading[]>(`/devices/${encodeURIComponent(id)}/readings?${query}`, { token });
 }
 
 /**
