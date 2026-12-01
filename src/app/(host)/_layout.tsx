@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { ApiError, fetchMe } from '@/lib/api';
 import { HostProvider } from '@/lib/host-context';
+import { registerForPush } from '@/lib/push';
 import { getHostSession, setHostSession, type HostSession } from '@/lib/settings';
 import { colors } from '@/lib/theme';
 
@@ -24,6 +25,8 @@ export default function HostLayout() {
         setHostSession(null).then(() => router.replace({ pathname: '/host-login', params: { expired: '1' } }));
       }
     });
+    // Alertes des règles (action « notifier ») : l'API ne les envoie qu'aux jetons push des hôtes et administrateurs.
+    registerForPush(authToken).catch(() => {});
   }, [authToken]);
 
   if (session === undefined) {
