@@ -3,7 +3,7 @@ import { useLiveSocket, type LinkState } from './use-live-socket';
 export type { LinkState };
 
 export type BoothEvent =
-  | { type: 'booth.countdown' } // règle « présence détectée » : lancer une photo
+  | { type: 'booth.countdown' } // règle du back-office (ex. appui sur le bouton) : lancer une photo
   | { type: 'booth.sleep' }
   | { type: 'booth.wake' };
 

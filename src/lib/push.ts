@@ -55,8 +55,8 @@ export async function unregisterPush(authToken: string): Promise<void> {
 
 /**
  * Ouvre l'écran indiqué par la notification touchée (`data.url`, ex. `/gallery`), même app fermée.
- * Les alertes des règles (action « notifier » de l'API) n'ont pas de `data.url` : elles ouvrent
- * le tableau de bord de l'hôte, s'il est connecté sur ce téléphone.
+ * Les alertes des règles (action « notifier » de l'API) portent `data.url = /sensors` ; une notification
+ * sans `url` ouvre aussi le tableau de bord de l'hôte, s'il est connecté sur ce téléphone.
  */
 export function useNotificationRouting() {
   const response = Notifications.useLastNotificationResponse();
