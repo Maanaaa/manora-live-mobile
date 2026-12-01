@@ -115,9 +115,18 @@ export default function JoinScreen() {
             </View>
           )}
 
-          <Link href="/settings" style={styles.link} accessibilityRole="button" accessibilityLabel="Ouvrir les réglages">
-            Réglages
-          </Link>
+          <View style={styles.links}>
+            <Link
+              href="/host-login"
+              style={styles.link}
+              accessibilityRole="button"
+              accessibilityLabel="Espace organisateur : suivre les capteurs de la borne">
+              Espace organisateur
+            </Link>
+            <Link href="/settings" style={styles.link} accessibilityRole="button" accessibilityLabel="Ouvrir les réglages">
+              Réglages
+            </Link>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -148,5 +157,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   error: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, color: colors.terracottaDark },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 24 },
   link: { alignSelf: 'center', fontFamily: fonts.bold, fontSize: 17, color: colors.terracotta, paddingVertical: 12 },
 });

@@ -5,7 +5,8 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { savePushToken } from './api';
+import { deletePushToken, savePushToken } from './api';
+import { getHostSession } from './settings';
 
 // Notifications reçues app ouverte : bandeau et liste, sans son ni pastille.
 Notifications.setNotificationHandler({
@@ -40,11 +41,34 @@ export async function registerForPush(authToken: string): Promise<PushRegistrati
   }
 }
 
-/** Ouvre l'écran indiqué par la notification touchée (`data.url`, ex. `/gallery`), même app fermée. */
+/** Arrête les notifications sur ce téléphone pour le compte donné (sans erreur si impossible). */
+export async function unregisterPush(authToken: string): Promise<void> {
+  if (!Device.isDevice) return;
+  try {
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    await deletePushToken(data, authToken);
+  } catch {
+    // hors ligne ou push indisponible : la session est fermée quand même
+  }
+}
+
+/**
+ * Ouvre l'écran indiqué par la notification touchée (`data.url`, ex. `/gallery`), même app fermée.
+ * Les alertes des règles (action « notifier » de l'API) n'ont pas de `data.url` : elles ouvrent
+ * le tableau de bord de l'hôte, s'il est connecté sur ce téléphone.
+ */
 export function useNotificationRouting() {
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    const url = response?.notification.request.content.data?.url;
-    if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
+    if (!response) return;
+    const url = response.notification.request.content.data?.url;
+    if (typeof url === 'string' && url.startsWith('/')) {
+      router.push(url as never);
+      return;
+    }
+    getHostSession().then((host) => {
+      if (host) router.push('/sensors');
+    });
   }, [response]);
 }

@@ -10,11 +10,11 @@ const LABELS: Record<LinkState, { text: string; dot: string }> = {
   offline: { text: 'Hors ligne', dot: colors.terracotta },
 };
 
-/** Pastille d'état du temps réel de la galerie. */
-export function LiveBadge({ state }: { state: LinkState }) {
+/** Pastille d'état du temps réel (galerie de l'invité, capteurs de l'hôte). */
+export function LiveBadge({ state, subject = 'Galerie' }: { state: LinkState; subject?: string }) {
   const { text, dot } = LABELS[state];
   return (
-    <View style={styles.chip} accessible accessibilityLabel={`Galerie : ${text}`}>
+    <View style={styles.chip} accessible accessibilityLabel={`${subject} : ${text}`}>
       <View style={[styles.dot, { backgroundColor: dot }]} />
       <Text style={styles.text}>{text}</Text>
     </View>

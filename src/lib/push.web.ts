@@ -5,4 +5,6 @@ export async function registerForPush(_authToken: string): Promise<PushRegistrat
   return 'unavailable';
 }
 
+export async function unregisterPush(_authToken: string): Promise<void> {}
+
 export function useNotificationRouting() {}

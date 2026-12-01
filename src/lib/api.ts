@@ -1,6 +1,8 @@
 import { Platform } from 'react-native';
 
-import type { GuestSession } from './settings';
+import type { Device } from './device-list';
+import type { HistoryRange, Reading } from './history';
+import type { GuestSession, HostSession, HostUser } from './settings';
 
 // URL de l'API sur le VPS (voir .env.example). Sans URL, la borne tourne en mode démo :
 // elle prend les photos mais ne les envoie nulle part.
@@ -153,10 +155,14 @@ export function socketUrl(token: string) {
   return `${API_URL.replace(/^http/, 'ws')}/ws?token=${encodeURIComponent(token)}`;
 }
 
-/** URL du canal temps réel (WebSocket) pour la borne. */
 /** Enregistre le jeton Expo Push de l'appareil pour recevoir les notifications. */
 export function savePushToken(pushToken: string, authToken: string) {
   return request<void>('/push-tokens', { token: authToken, method: 'POST', body: { token: pushToken } });
+}
+
+/** Désinscrit le jeton Expo Push de l'appareil (déconnexion de l'espace organisateur). */
+export function deletePushToken(pushToken: string, authToken: string) {
+  return request<void>('/push-tokens', { token: authToken, method: 'DELETE', body: { token: pushToken } });
 }
 
 /** Événement en cours et adresse de sa galerie en direct (QR de l'accueil de la borne). */
@@ -168,4 +174,56 @@ export function fetchBoothEvent(boothKey: string) {
 
 export function boothSocketUrl(boothKey: string) {
   return socketUrl(boothKey);
+}
+
+// ---------- Espace organisateur (hôte ou administrateur) ----------
+
+const isHostUser = (user: Partial<HostUser> | undefined): user is HostUser =>
+  !!user?.id && (user.role === 'host' || user.role === 'admin');
+
+/** POST /auth/login : connexion de l'hôte. Seuls les rôles `host` et `admin` ouvrent l'espace organisateur. */
+export async function loginHost(email: string, password: string): Promise<HostSession> {
+  const data = await request<{ token?: string; user?: Partial<HostUser> }>('/auth/login', {
+    method: 'POST',
+    body: { email: email.trim(), password },
+  });
+  if (!data?.token || !data.user) throw new ApiError('Réponse inattendue du serveur.');
+  if (!isHostUser(data.user)) throw new ApiError('Ce compte n’a pas accès à l’espace organisateur.', 403);
+  return { token: data.token, user: data.user };
+}
+
+/** GET /auth/me : vérifie que la session est toujours valide (401 sinon). */
+export async function fetchMe(token: string): Promise<HostUser> {
+  const user = await request<Partial<HostUser>>('/auth/me', { token });
+  if (!isHostUser(user)) throw new ApiError('Ce compte n’a pas accès à l’espace organisateur.', 403);
+  return user;
+}
+
+/** GET /devices : capteurs et actionneurs du parc. */
+export function fetchDevices(token: string) {
+  return request<Device[]>('/devices', { token });
+}
+
+/** GET /devices/:id */
+export function fetchDevice(id: string, token: string) {
+  return request<Device>(`/devices/${encodeURIComponent(id)}`, { token });
+}
+
+/** GET /devices/:id/readings?capability=&range=24h|7d : historique d'une capacité, du plus ancien au plus récent. */
+export function fetchReadings(id: string, capability: string, range: HistoryRange, token: string) {
+  const query = new URLSearchParams({ capability, range }).toString();
+  return request<Reading[]>(`/devices/${encodeURIComponent(id)}/readings?${query}`, { token });
+}
+
+/**
+ * POST /devices/:id/commands : l'API attend jusqu'à 5 s l'état réel renvoyé par l'appareil,
+ * puis répond avec le `Device` à jour (504 si le terminal ou l'appareil ne confirme pas).
+ */
+export function sendDeviceCommand(id: string, capability: string, value: boolean | number | string, token: string) {
+  return request<Device>(`/devices/${encodeURIComponent(id)}/commands`, {
+    token,
+    method: 'POST',
+    body: { capability, value },
+    timeout: 12000,
+  });
 }

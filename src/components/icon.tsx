@@ -16,6 +16,11 @@ const ICONS = {
   cloud: { ios: 'icloud.slash', android: 'cloud_off', web: 'cloud_off' },
   check: { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
   warning: { ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' },
+  sensors: { ios: 'dot.radiowaves.left.and.right', android: 'sensors', web: 'sensors' },
+  account: { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' },
+  chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
+  power: { ios: 'power', android: 'power_settings_new', web: 'power_settings_new' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

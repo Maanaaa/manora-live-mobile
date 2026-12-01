@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { GuestProvider } from '@/lib/guest-context';
 import { registerForPush } from '@/lib/push';
-import { getGuestSession, type GuestSession } from '@/lib/settings';
+import { getGuestSession, getHostSession, type GuestSession } from '@/lib/settings';
 import { colors } from '@/lib/theme';
 
 /** Mode invité : il faut avoir rejoint un événement (jeton dans expo-secure-store). */
@@ -16,9 +16,14 @@ export default function GuestLayout() {
   }, []);
 
   // Notifications « nouvelles photos dans la galerie » : inscription dès que l'invité a rejoint un événement.
+  // Un téléphone n'a qu'un jeton push, rattaché à un seul compte côté API : si l'hôte est connecté,
+  // ses alertes de règles passent avant (voir ADR 0008).
   const authToken = session?.token;
   useEffect(() => {
-    if (authToken) registerForPush(authToken).catch(() => {});
+    if (!authToken) return;
+    getHostSession()
+      .then((host) => (host ? undefined : registerForPush(authToken)))
+      .catch(() => {});
   }, [authToken]);
 
   if (session === undefined) {
