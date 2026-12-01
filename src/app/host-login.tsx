@@ -25,6 +25,7 @@ export default function HostLoginScreen() {
   const params = useLocalSearchParams<{ expired?: string }>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(params.expired ? 'Votre session a expiré. Reconnectez-vous.' : '');
   const passwordRef = useRef<TextInput>(null);
@@ -106,25 +107,35 @@ export default function HostLoginScreen() {
               <Text style={styles.label} nativeID="host-password-label">
                 Mot de passe
               </Text>
-              <TextInput
-                ref={passwordRef}
-                value={password}
-                onChangeText={(text) => {
-                  setPassword(text);
-                  if (error) setError('');
-                }}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="current-password"
-                textContentType="password"
-                returnKeyType="go"
-                onSubmitEditing={submit}
-                editable={!busy}
-                style={styles.input}
-                accessibilityLabel="Mot de passe"
-                accessibilityLabelledBy="host-password-label"
-              />
+              <View style={styles.inputRow}>
+                <TextInput
+                  ref={passwordRef}
+                  value={password}
+                  onChangeText={(text) => {
+                    setPassword(text);
+                    if (error) setError('');
+                  }}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="current-password"
+                  textContentType="password"
+                  returnKeyType="go"
+                  onSubmitEditing={submit}
+                  editable={!busy}
+                  style={[styles.input, styles.inputFlex]}
+                  accessibilityLabel="Mot de passe"
+                  accessibilityLabelledBy="host-password-label"
+                />
+                <Pressable
+                  onPress={() => setShowPassword((v) => !v)}
+                  style={styles.eye}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
+                  <Icon name={showPassword ? 'eyeOff' : 'eye'} size={22} color={colors.muted} />
+                </Pressable>
+              </View>
               {error ? (
                 <Text style={styles.error} accessibilityLiveRegion="polite" accessibilityRole="alert">
                   {error}
@@ -178,5 +189,8 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: colors.ink,
   },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  inputFlex: { flex: 1 },
+  eye: { width: 48, height: 54, alignItems: 'center', justifyContent: 'center' },
   error: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, color: colors.terracottaDark },
 });
