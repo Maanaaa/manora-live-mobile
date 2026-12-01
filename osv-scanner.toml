@@ -1,0 +1,11 @@
+# Exceptions OSV-Scanner, chacune justifiée et datée.
+
+[[IgnoredVulns]]
+id = "GHSA-qr28-fpjm-wq7f"
+ignoreUntil = 2027-03-01
+reason = "decode-uri-component 0.2.2 vient d'expo-router (query-string 7). La version corrigée (0.5) n'existe qu'en ESM et casserait le routage. À lever avec la prochaine version d'expo-router."
+
+[[IgnoredVulns]]
+id = "GHSA-vcc3-ghjq-m6fr"
+ignoreUntil = 2027-03-01
+reason = "Même dépendance que ci-dessus (decode-uri-component via expo-router / query-string 7), même raison."

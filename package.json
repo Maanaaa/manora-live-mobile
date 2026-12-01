@@ -60,5 +60,8 @@
     "update:dev": "eas update --channel dev --environment preview",
     "update:prod": "eas update --channel prod --environment production"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "minimatch@^10": "^11.0.10"
+  }
 }
