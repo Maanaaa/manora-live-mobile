@@ -5,13 +5,14 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { StateView } from '@/components/guest/state-view';
 import { CapabilityValue } from '@/components/host/capability-value';
 import { CommandControl } from '@/components/host/command-control';
+import { HistoryChart } from '@/components/host/history-chart';
 import { HostHeader } from '@/components/host/host-header';
 import { ApiError, fetchDevice } from '@/lib/api';
 import { batteryStatus, formatRelative, isReadable, isWritable } from '@/lib/capabilities';
 import { useHost } from '@/lib/host-context';
 import { colors, fonts, radius } from '@/lib/theme';
 
-/** Fiche d'un capteur : état en direct, commande des capacités en écriture */
+/** Fiche d'un capteur : état en direct, commande des capacités en écriture, historique 24 h / 7 jours. */
 export default function SensorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { devices, status, session, updateDevice, handleError } = useHost();
@@ -113,6 +114,8 @@ export default function SensorScreen() {
             ))}
           </View>
         ) : null}
+
+        <HistoryChart device={device} />
 
         <Text style={styles.model}>Modèle : {device.model}</Text>
       </ScrollView>
