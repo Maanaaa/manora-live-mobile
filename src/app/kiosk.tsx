@@ -14,7 +14,8 @@ import { HandRaiseDetector } from '@/components/kiosk/hand-raise-detector';
 import type { HandRaiseStatus } from '@/components/kiosk/hand-raise-detector.types';
 import { QrCard } from '@/components/kiosk/qr-card';
 import { StatusChip } from '@/components/kiosk/status-chip';
-import { fetchBoothEvent, isApiConfigured, reportBoothCountdown, uploadBoothPhoto, type UploadedPhoto } from '@/lib/api';
+import { ApiError, fetchBoothEvent, isApiConfigured, reportBoothCountdown, uploadBoothPhoto, type UploadedPhoto } from '@/lib/api';
+import { flushQueue, pendingCount, queuePhoto } from '@/lib/photo-queue';
 import { getBoothKey } from '@/lib/settings';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 import { useBoothEvents } from '@/lib/use-booth-events';
@@ -45,6 +46,8 @@ export default function KioskScreen() {
   const [count, setCount] = useState(COUNTDOWN_SECONDS);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<UploadedPhoto | null>(null);
+  const [savedOffline, setSavedOffline] = useState(false);
+  const [pending, setPending] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
   const [flash] = useState(() => new Animated.Value(0));
   const [handStatus, setHandStatus] = useState<HandRaiseStatus>('loading');
@@ -83,6 +86,7 @@ export default function KioskScreen() {
     setPhase('idle');
     setPhotoUri(null);
     setUploaded(null);
+    setSavedOffline(false);
     setErrorMessage('');
     setCount(COUNTDOWN_SECONDS);
   }, []);
@@ -108,6 +112,18 @@ export default function KioskScreen() {
   const link = useBoothEvents(boothKey, (event) => {
     if (event.type === 'booth.countdown' && phaseRef.current === 'idle') start('sensor');
   });
+
+  // Photos gardées hors ligne : envoyées au retour du réseau, puis toutes les 30 s.
+  useEffect(() => {
+    if (!boothKey || !isApiConfigured) return;
+    const flush = () =>
+      flushQueue(boothKey)
+        .catch(() => 0)
+        .finally(() => setPending(pendingCount()));
+    flush();
+    const timer = setInterval(flush, 30 * 1000);
+    return () => clearInterval(timer);
+  }, [boothKey, link]);
 
   const capture = useCallback(async () => {
     Animated.sequence([
@@ -155,6 +171,16 @@ export default function KioskScreen() {
       setUploaded(await uploadBoothPhoto(photoUri, boothKey));
       setPhase('done');
     } catch (err) {
+      // Pas de réseau : la photo reste sur la borne et partira au retour du réseau.
+      if (err instanceof ApiError && err.offline) {
+        try {
+          queuePhoto(photoUri);
+          setPending(pendingCount());
+          setSavedOffline(true);
+          setPhase('done');
+          return;
+        } catch {}
+      }
       setErrorMessage(err instanceof Error ? err.message : "L'envoi a échoué.");
       setPhase('error');
     }
@@ -184,7 +210,14 @@ export default function KioskScreen() {
           hitSlop={12}>
           <Image source={require('@/assets/images/manora-logo.png')} style={compact ? styles.logoCompact : styles.logo} contentFit="contain" />
         </Pressable>
-        <StatusChip state={link} />
+        <View style={styles.headerRight}>
+          {pending > 0 ? (
+            <Text style={styles.pending}>
+              {pending} photo{pending > 1 ? 's' : ''} en attente d’envoi
+            </Text>
+          ) : null}
+          <StatusChip state={link} />
+        </View>
       </View>
 
       <View style={[styles.body, compact && styles.bodyCompact, !landscape && styles.bodyPortrait]}>
@@ -245,6 +278,8 @@ export default function KioskScreen() {
             handReady={handStatus === 'ready'}
             cameraReady={cameraReady && !!permission?.granted}
             uploaded={uploaded}
+            savedOffline={savedOffline}
+            pending={pending}
             galleryUrl={galleryUrl}
             errorMessage={errorMessage}
             onStart={() => start()}
@@ -270,6 +305,8 @@ function Aside(props: {
   handReady: boolean;
   cameraReady: boolean;
   uploaded: UploadedPhoto | null;
+  savedOffline: boolean;
+  pending: number;
   galleryUrl: string;
   errorMessage: string;
   onStart: () => void;
@@ -329,6 +366,11 @@ function Aside(props: {
             size={compact ? 96 : 170}
             compact={compact}
           />
+        ) : props.savedOffline ? (
+          <Text style={t.lead}>
+            Pas de réseau pour l’instant : votre photo est gardée sur la borne et arrivera dans la galerie dès le retour de
+            la connexion.
+          </Text>
         ) : (
           <Text style={t.lead}>Mode démo : la photo n’a pas été envoyée.</Text>
         )}
@@ -409,6 +451,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream2, paddingHorizontal: 32, paddingTop: 20, paddingBottom: 28 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   headerCompact: { marginBottom: 8 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pending: { fontFamily: fonts.semibold, fontSize: 14, color: colors.terracotta },
   logoCompact: { width: 110, height: 34 },
   logo: { width: 180, height: 56 },
   body: { flex: 1, flexDirection: 'row', gap: 32 },
