@@ -21,6 +21,7 @@ const KNOWN: Record<string, { label: string; on?: string; off?: string; command?
   // Zigbee : contact = true quand l'aimant touche, donc porte fermée.
   contact: { label: 'Porte', on: 'Porte fermée', off: 'Porte ouverte' },
   state: { label: 'Alimentation', on: 'Allumée', off: 'Éteinte', command: { on: 'Allumer', off: 'Éteindre' } },
+  countdown: { label: 'Décompte', on: 'Décompte lancé', off: 'Prête' },
   water_leak: { label: 'Fuite d’eau', on: 'Fuite détectée', off: 'Pas de fuite' },
   tamper: { label: 'Sabotage', on: 'Boîtier ouvert', off: 'Boîtier fermé' },
   temperature: { label: 'Température' },
