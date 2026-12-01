@@ -11,3 +11,4 @@ Chaque décision importante est notée ici : contexte, décision, conséquences.
 | [0005](0005-mode-invite.md) | Mode invité |
 | [0006](0006-declenchement-main-levee.md) | Déclenchement de la photo par la main levée |
 | [0007](0007-notifications-push.md) | Notifications push |
+| [0008](0008-mode-hote.md) | Mode hôte (espace organisateur) |
