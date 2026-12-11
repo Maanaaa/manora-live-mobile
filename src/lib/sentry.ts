@@ -14,6 +14,8 @@ export function initSentry(): void {
     dsn: config.dsn,
     environment: config.environment,
     enabled: config.enabled,
+    enableLogs: true,
+    integrations: [Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] })],
     tracesSampleRate: config.tracesSampleRate,
     sendDefaultPii: config.sendDefaultPii,
   });
