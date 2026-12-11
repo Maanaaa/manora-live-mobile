@@ -83,3 +83,13 @@ test('notifications push : plugin déclaré, inscription de l’invité, ouvertu
   assert.match(read('src/app/(guest)/_layout.tsx'), /registerForPush/);
   assert.match(read('src/app/_layout.tsx'), /useNotificationRouting\(\)/);
 });
+
+test('suivi d’erreurs GlitchTip : plugin déclaré, upload sourcemaps désactivé sur EAS, RootLayout enveloppé', () => {
+  assert.ok(pluginNames.includes('@sentry/react-native/expo'), 'plugin @sentry/react-native/expo manquant');
+  const eas = JSON.parse(read('eas.json'));
+  assert.equal(eas.build.preview.env.SENTRY_DISABLE_AUTO_UPLOAD, 'true');
+  assert.equal(eas.build.production.env.SENTRY_DISABLE_AUTO_UPLOAD, 'true');
+  const layout = read('src/app/_layout.tsx');
+  assert.match(layout, /initSentry\(\)/);
+  assert.match(layout, /Sentry\.wrap\(RootLayout\)/);
+});

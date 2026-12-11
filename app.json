@@ -85,6 +85,12 @@
         {
           "color": "#b83a22"
         }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://monitor.theo-manya.fr/"
+        }
       ]
     ],
     "experiments": {

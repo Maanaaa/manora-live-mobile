@@ -10,7 +10,10 @@
         "buildType": "apk"
       },
       "environment": "preview",
-      "channel": "dev"
+      "channel": "dev",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
     },
     "production": {
       "distribution": "internal",
@@ -19,7 +22,10 @@
       },
       "environment": "production",
       "channel": "prod",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
     }
   }
 }

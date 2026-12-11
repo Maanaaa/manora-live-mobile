@@ -6,17 +6,20 @@ import {
   PlusJakartaSans_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
+import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { UpdateBanner } from '@/components/update-banner';
 import { useNotificationRouting } from '@/lib/push';
+import { initSentry } from '@/lib/sentry';
 import { colors } from '@/lib/theme';
 
+initSentry();
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootLayout() {
   useNotificationRouting();
   const [loaded, error] = useFonts({
     PlusJakartaSans_400Regular,
@@ -51,3 +54,5 @@ export default function RootLayout() {
     </>
   );
 }
+
+export default Sentry.wrap(RootLayout);

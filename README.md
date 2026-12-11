@@ -120,6 +120,13 @@ Les mises à jour ne sont jamais appliquées d'office : l'app vérifie au lancem
 
 Une mise à jour over the air ne remplace que le JavaScript et les images : un changement de module natif ou de `version` dans `app.json` demande un nouvel APK (`runtimeVersion` suit la version de l'app). L'adresse de l'API (`EXPO_PUBLIC_API_URL`) est une variable d'environnement EAS.
 
+## Suivi d'erreurs (GlitchTip)
+
+L'app utilise `@sentry/react-native` pointant vers GlitchTip (`src/lib/sentry.ts`, `src/lib/sentry-config.ts`) :
+- désactivé par défaut en développement (`__DEV__`), actif en production ou si `EXPO_PUBLIC_SENTRY_ENVIRONMENT` est défini ;
+- `tracesSampleRate: 0.1`, sans Session Replay ni collecte de données personnelles (`sendDefaultPii: false`) ;
+- `SENTRY_DISABLE_AUTO_UPLOAD=true` est défini dans `eas.json` pour éviter l'envoi de sourcemaps sans jeton Sentry lors des builds EAS (à exporter aussi pour un build release local sans jeton).
+
 ## Usage de l'IA
 
 Claude Code (Anthropic) a servi d'assistant de développement et de rédaction sur ce dépôt. Les décisions, les choix techniques et la validation du code et des documents sont ceux de l'auteur. Aucun secret (clé d'API, mot de passe, jeton) n'a été communiqué à l'outil.
